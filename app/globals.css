@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+/* Paleta: toldo verde de almacén, cartulina amarilla y fibrón rojo de los carteles de precios */
+@theme {
+  --color-toldo: #1d4b3a;
+  --color-toldo-oscuro: #143528;
+  --color-papel: #f3f2ee;
+  --color-cartulina: #ffe94d;
+  --color-fibron: #c8221b;
+  --color-tinta: #1c1c1a;
+  --color-gris: #6b6a64;
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --font-marcador: var(--font-marcador), "Comic Sans MS", cursive;
+}
+
+body {
+  background: var(--color-papel);
+  color: var(--color-tinta);
+}
+
+.titulo {
+  font-stretch: 72%;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 0.95;
+}
+
+/* Borde festoneado del toldo */
+.toldo-borde {
+  height: 14px;
+  background: radial-gradient(circle at 10px 0, var(--color-toldo) 10px, transparent 10.5px) 0 0 / 20px 14px repeat-x;
+}
+
+/* El precio escrito con fibrón sobre una cartulina */
+.cartel {
+  background: var(--color-cartulina);
+  color: var(--color-fibron);
+  font-family: var(--font-marcador);
+  transform: rotate(-2deg);
+  box-shadow: 1px 2px 0 rgb(0 0 0 / 0.18);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-fibron);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
