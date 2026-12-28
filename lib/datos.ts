@@ -21,6 +21,8 @@ export type Config = {
   direccion: string | null;
   horarios: string | null;
   descuento_transferencia: number;
+  tienda_abierta: boolean;
+  mensaje_cerrado: string | null;
 };
 
 export async function getConfig(): Promise<Config> {

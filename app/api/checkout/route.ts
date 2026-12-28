@@ -27,16 +27,27 @@ export async function POST(req: Request) {
   const p = parsed.data;
   const db = supabaseServicio();
 
+  // Freno contra pedidos en masa (bots o bromas): por teléfono y en total
+  const hace10min = new Date(Date.now() - 10 * 60_000).toISOString();
+  const [porTel, total10] = await Promise.all([
+    db.from("ordenes").select("id", { count: "exact", head: true }).eq("cliente_telefono", p.telefono).gte("creado_at", hace10min),
+    db.from("ordenes").select("id", { count: "exact", head: true }).gte("creado_at", hace10min),
+  ]);
+  // shortcut: límite fijo pensado para un almacén de barrio; subir LIMITE_TOTAL si algún día entran más de 30 pedidos en 10 minutos
+  if ((porTel.count ?? 0) >= 3) return error("Ya hiciste varios pedidos recién. Si necesitás cambiar algo, escribinos por WhatsApp.", 429);
+  if ((total10.count ?? 0) >= 30) return error("Estamos recibiendo muchos pedidos. Probá de nuevo en unos minutos.", 429);
+
   // Precios siempre desde la base, nunca desde el navegador
   const ids = [...new Set(p.items.map((i) => i.id))];
   const [{ data: productos }, { data: config }, zona] = await Promise.all([
     db.from("productos").select("id,nombre,precio,por_peso,bulto_unidades,bulto_precio").in("id", ids).eq("activo", true),
-    db.from("configuracion").select("descuento_transferencia").eq("id", 1).single(),
+    db.from("configuracion").select("descuento_transferencia,tienda_abierta,mensaje_cerrado").eq("id", 1).single(),
     p.entrega === "envio"
       ? db.from("zonas_envio").select("barrio,costo").eq("id", p.zonaId!).eq("activa", true).maybeSingle()
       : Promise.resolve({ data: null }),
   ]);
   if (!productos || !config) return error("No pudimos leer los productos. Probá de nuevo.", 500);
+  if (config.tienda_abierta === false) return error(config.mensaje_cerrado || "Hoy no tomamos pedidos.");
   if (p.entrega === "envio" && !zona.data) return error("No hacemos envíos a ese barrio.");
 
   const lineas: { producto_id: string; nombre: string; por_peso: boolean; cantidad: number; precio_unitario: number; subtotal: number }[] = [];

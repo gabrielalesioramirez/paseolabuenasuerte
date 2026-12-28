@@ -17,7 +17,7 @@ Esta guía está pensada para alguien que no programa. Seguí los pasos en orden
 2. Cuando termine de crearse, andá a **SQL Editor → New query**.
 3. Abrí el archivo `supabase/migrations/0001_init.sql`, copiá todo el texto, pegalo y tocá **Run**. Tiene que decir *Success*.
 4. Hacé lo mismo con `supabase/migrations/0002_datos_iniciales.sql`. Esto carga las categorías, los horarios, algunos barrios y 6 productos de ejemplo.
-   Después, lo mismo con `supabase/migrations/0003_efectivo.sql` (deja las formas de pago en efectivo y transferencia) y con `supabase/migrations/0004_bultos.sql` (venta por bulto).
+   Después, lo mismo con `supabase/migrations/0003_efectivo.sql` (deja las formas de pago en efectivo y transferencia) con `supabase/migrations/0004_bultos.sql` (venta por bulto) con `supabase/migrations/0005_tienda_cerrada.sql` (botón para cerrar la tienda) y con `supabase/migrations/0006_seguridad.sql` (ajuste de permisos).
 5. **Cerrá el registro de usuarios** para que nadie pueda crearse una cuenta: **Authentication → Sign In / Providers** y apagá **Allow new users to sign up**.
 6. Andá a **Project Settings → API Keys** y anotá tres datos:
    - la **Project URL** (algo como `https://abcd.supabase.co`);
@@ -109,8 +109,9 @@ La tienda queda en http://localhost:3000 y el panel en http://localhost:3000/adm
 
 - **Cargar**: tocá el botón grande, sacale una foto a cada producto y escribí el precio. Elegí *por kg* si se vende al peso. Tocá **Procesar** y revisá las tarjetas: las marcadas en rojo tienen datos dudosos. Si el producto ya existe, te ofrece actualizarle el precio. Al final, **Publicar todos**.
 - **Productos**: cambiá el precio (se guarda al salir del campo), tocá **Con stock / Sin stock** (sin stock no aparece en la tienda) o borralo. Con **Editar** cambiás la foto, los datos y cómo se vende: por unidad (y opcionalmente por bulto, con su precio) o por peso (100 g, 250 g, 500 g, 1 kg). Arriba está el **aumento masivo**: por ejemplo 8% a toda la Fiambrería.
-- **Pedidos**: los de transferencia que esperan pago aparecen primero, con borde amarillo. Cuando veas la plata en la cuenta, tocá **Marcar como pagado**. Con **Escribir por WhatsApp** le mandás un mensaje al cliente.
-- **Configuración**: datos del negocio, horarios, envíos por barrio, cuentas para transferir, descuento por transferencia, horas hasta cancelar una transferencia no pagada y la publicación automática de productos.
+- **Pedidos**: los de transferencia que esperan pago aparecen primero, con borde amarillo. Cuando veas la plata en la cuenta, tocá **Marcar como pagado**. Con **Escribir por WhatsApp** le mandás un mensaje al cliente, y con **Avisar que está listo** (o **Avisar que salió**, si es envío) se abre WhatsApp con el aviso ya escrito. **Imprimir** muestra un ticket para armar el pedido en el mostrador, con casillas para ir tildando.
+- **Resumen**: cuánto se vendió hoy, en los últimos 7 días o en los últimos 30, cuántos pedidos hubo y qué productos salieron más.
+- **Configuración**: arriba de todo está el botón para **cerrar la tienda** (vacaciones, feriados) con el cartel que ven los clientes; mientras está cerrada se puede mirar pero no pedir. Abajo: datos del negocio, horarios, envíos por barrio, cuentas para transferir, descuento por transferencia, horas hasta cancelar una transferencia no pagada y la publicación automática de productos.
 
 ---
 

@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { supabaseNavegador } from "@/lib/supabase-browser";
 import { cantidadTexto, numeroPedido, pesos } from "@/lib/precios";
 
@@ -82,6 +83,8 @@ export default function ListaPedidos({ inicial }: { inicial: Orden[] }) {
           const num = numeroPedido(o.numero);
           const msg = `Hola ${o.cliente_nombre.split(" ")[0]}! Te escribimos de La Buena Suerte por tu pedido ${num} (${pesos(Number(o.total))}).`;
           const transfer = o.estado === "esperando_transferencia";
+          const cobrar = o.metodo_pago === "efectivo" && o.estado !== "pagado" ? ` Son ${pesos(Number(o.total))}, se paga en efectivo.` : "";
+          const listo = `Hola ${o.cliente_nombre.split(" ")[0]}! Tu pedido ${num} de La Buena Suerte ${o.entrega === "envio" ? "ya salió para tu casa" : "ya está listo para retirar"}.${cobrar} ¡Gracias!`;
           return (
             <li key={o.id} className={`rounded-md bg-white ${transfer ? "border-l-8 border-cartulina" : ""}`}>
               <button onClick={() => setAbierta(abierta === o.id ? null : o.id)} aria-expanded={abierta === o.id} className="flex w-full flex-wrap items-center gap-2 p-3 text-left">
@@ -116,6 +119,10 @@ export default function ListaPedidos({ inicial }: { inicial: Orden[] }) {
                     <a href={`https://wa.me/${telWa(o.cliente_telefono)}?text=${encodeURIComponent(msg)}`} target="_blank" rel="noreferrer" className="rounded-md bg-toldo px-3 py-2 font-semibold text-white">
                       Escribir por WhatsApp
                     </a>
+                    <a href={`https://wa.me/${telWa(o.cliente_telefono)}?text=${encodeURIComponent(listo)}`} target="_blank" rel="noreferrer" className="rounded-md border border-toldo px-3 py-2 font-semibold text-toldo">
+                      {o.entrega === "envio" ? "Avisar que salió" : "Avisar que está listo"}
+                    </a>
+                    <Link href={`/admin/pedidos/${o.id}`} className="rounded-md border border-toldo px-3 py-2 font-semibold text-toldo">Imprimir</Link>
                     <label className="flex items-center gap-2">
                       Estado
                       <select value={o.estado} onChange={(e) => cambiarEstado(o, e.target.value)} className="rounded-md border border-gris/40 px-2 py-1.5">

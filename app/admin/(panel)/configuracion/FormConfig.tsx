@@ -8,12 +8,14 @@ type Cuenta = { id: number; banco: string; titular: string; alias: string; cbu: 
 type Config = {
   nombre_negocio: string; frase: string; barrio: string; direccion: string | null; horarios: string | null;
   publicacion_automatica: boolean; descuento_transferencia: number; horas_vencimiento_transferencia: number;
+  tienda_abierta: boolean; mensaje_cerrado: string | null;
 };
 
 const campo = "rounded-md border border-gris/40 bg-white px-3 py-2";
 const etiqueta = "flex flex-col gap-1 text-sm font-semibold";
 
 export default function FormConfig({ config, zonas, cuentas }: { config: Config; zonas: Zona[]; cuentas: Cuenta[] }) {
+  const abierta = config.tienda_abierta !== false; // sin la migración 0005 la columna no existe: se toma como abierta
   const router = useRouter();
   const sb = supabaseNavegador();
   const [msg, setMsg] = useState("");
@@ -37,6 +39,15 @@ export default function FormConfig({ config, zonas, cuentas }: { config: Config;
       horas_vencimiento_transferencia: Number(f.get("horas_vencimiento_transferencia")) || 24,
     }).eq("id", 1);
     resultado(error, "Configuración guardada.");
+  }
+
+  async function abrirCerrar(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const mensaje = String(new FormData(e.currentTarget).get("mensaje_cerrado")).trim() || null;
+    const abrir = !abierta;
+    if (!abrir && !confirm("¿Cerrar la tienda? Los clientes no van a poder hacer pedidos hasta que la vuelvas a abrir.")) return;
+    const { error } = await sb.from("configuracion").update({ tienda_abierta: abrir, mensaje_cerrado: mensaje }).eq("id", 1);
+    resultado(error, abrir ? "La tienda está abierta: ya se pueden hacer pedidos." : "La tienda está cerrada: no se toman pedidos.");
   }
 
   async function agregarZona(e: React.FormEvent<HTMLFormElement>) {
@@ -67,6 +78,18 @@ export default function FormConfig({ config, zonas, cuentas }: { config: Config;
     <div className="flex flex-col gap-8">
       <h1 className="titulo text-4xl text-toldo">Configuración</h1>
       {msg && <p role="status" className="sticky top-14 z-10 rounded-md bg-cartulina p-2 text-sm">{msg}</p>}
+
+      <form onSubmit={abrirCerrar} className={`flex flex-col gap-3 rounded-md p-4 ${abierta ? "bg-white" : "bg-fibron/10 ring-2 ring-fibron"}`}>
+        <h2 className="titulo text-2xl">{abierta ? "La tienda está abierta" : "La tienda está cerrada"}</h2>
+        <p className="text-sm">{abierta ? "Los clientes pueden hacer pedidos." : "Los clientes ven el cartel y no pueden hacer pedidos."}</p>
+        <label className={etiqueta}>
+          Cartel para los clientes cuando está cerrada
+          <input name="mensaje_cerrado" defaultValue={config.mensaje_cerrado ?? ""} placeholder="Hoy no tomamos pedidos. Volvemos el lunes 5." className={campo} />
+        </label>
+        <button className={`self-start rounded-md px-5 py-2 font-semibold text-white ${abierta ? "bg-fibron" : "bg-toldo"}`}>
+          {abierta ? "Cerrar la tienda" : "Abrir la tienda"}
+        </button>
+      </form>
 
       <form onSubmit={guardarNegocio} className="flex flex-col gap-3">
         <h2 className="titulo text-2xl">El negocio</h2>
